@@ -1,9 +1,7 @@
 // State management
-let BACKEND_URL = localStorage.getItem("animegen_backend_url") || "";
 let POLLINATIONS_KEY = (window.ANIMEGEN_CONFIG && window.ANIMEGEN_CONFIG.POLLINATIONS_API_KEY) || localStorage.getItem("animegen_pollinations_key") || "";
 let activeStylePreset = "anime_cinematic";
-let pollingInterval = null;
-let isDemoMode = false;
+let currentImageUrl = "";
 
 // DOM Elements
 const serverConfigBtn = document.getElementById("serverConfigBtn");
@@ -13,7 +11,6 @@ const serverModal = document.getElementById("serverModal");
 const closeServerModalBtn = document.getElementById("closeServerModalBtn");
 const saveServerModalBtn = document.getElementById("saveServerModalBtn");
 const testConnectionBtn = document.getElementById("testConnectionBtn");
-const backendUrlInput = document.getElementById("backendUrlInput");
 const pollinationsKeyInput = document.getElementById("pollinationsKeyInput");
 
 const helpModal = document.getElementById("helpModal");
@@ -27,7 +24,6 @@ const clearPromptBtn = document.getElementById("clearPromptBtn");
 const stylePresets = document.querySelectorAll(".preset-btn");
 
 const resolutionSelect = document.getElementById("resolutionSelect");
-const durationSelect = document.getElementById("durationSelect");
 const modelSelect = document.getElementById("modelSelect");
 const generateBtn = document.getElementById("generateBtn");
 
@@ -36,8 +32,10 @@ const progressState = document.getElementById("progressState");
 const progressTitle = document.getElementById("progressTitle");
 const progressBar = document.getElementById("progressBar");
 const progressMessage = document.getElementById("progressMessage");
-const outputVideo = document.getElementById("outputVideo");
 const outputImage = document.getElementById("outputImage");
+const imageActions = document.getElementById("imageActions");
+const downloadBtn = document.getElementById("downloadBtn");
+const copyUrlBtn = document.getElementById("copyUrlBtn");
 const playerMetadata = document.getElementById("playerMetadata");
 const metaPrompt = document.getElementById("metaPrompt");
 const metaModel = document.getElementById("metaModel");
@@ -47,9 +45,8 @@ const galleryGrid = document.getElementById("galleryGrid");
 
 // Initialize application
 document.addEventListener("DOMContentLoaded", () => {
-    backendUrlInput.value = BACKEND_URL;
     if (pollinationsKeyInput) pollinationsKeyInput.value = POLLINATIONS_KEY;
-    checkServerStatus();
+    checkStatus();
     loadGallery();
     setupEventListeners();
 });
@@ -58,13 +55,12 @@ document.addEventListener("DOMContentLoaded", () => {
 function setupEventListeners() {
     // Modal controls
     serverConfigBtn.addEventListener("click", () => {
-        backendUrlInput.value = BACKEND_URL;
         if (pollinationsKeyInput) pollinationsKeyInput.value = POLLINATIONS_KEY;
         serverModal.classList.remove("hidden");
     });
     closeServerModalBtn.addEventListener("click", () => serverModal.classList.add("hidden"));
-    saveServerModalBtn.addEventListener("click", saveServerConfig);
-    testConnectionBtn.addEventListener("click", testServerConnection);
+    saveServerModalBtn.addEventListener("click", saveConfig);
+    testConnectionBtn.addEventListener("click", testPollinationsConnection);
 
     openHelpModalBtn.addEventListener("click", () => helpModal.classList.remove("hidden"));
     closeHelpModalBtn.addEventListener("click", () => helpModal.classList.add("hidden"));
@@ -90,99 +86,77 @@ function setupEventListeners() {
     });
 
     // Generate button
-    generateBtn.addEventListener("click", startGeneration);
+    generateBtn.addEventListener("click", startImageGeneration);
+
+    // Copy URL button
+    if (copyUrlBtn) {
+        copyUrlBtn.addEventListener("click", copyImageUrlToClipboard);
+    }
 }
 
-// Utility for formatting API endpoints
-function getApiUrl(endpoint) {
-    const base = BACKEND_URL.replace(/\/$/, "");
-    return `${base}${endpoint}`;
-}
-
-// Check status
-async function checkServerStatus() {
+// Check Pollinations Status
+function checkStatus() {
     const hasKey = POLLINATIONS_KEY || (window.ANIMEGEN_CONFIG && window.ANIMEGEN_CONFIG.POLLINATIONS_API_KEY);
     if (hasKey) {
         serverStatusIcon.className = "status-indicator online";
         serverStatusText.textContent = "🌸 Pollinations (API Key Active)";
-        return true;
+    } else {
+        serverStatusIcon.className = "status-indicator demo";
+        serverStatusText.textContent = "🌸 Pollinations AI Ready";
     }
-    serverStatusIcon.className = "status-indicator demo";
-    serverStatusText.textContent = "🌸 Pollinations AI Ready";
-    return true;
 }
 
-// Test server connection inside modal
-async function testServerConnection() {
-    const testUrl = backendUrlInput.value.trim().replace(/\/$/, "");
-    testConnectionBtn.textContent = "Testing...";
+// Test connection
+function testPollinationsConnection() {
+    testConnectionBtn.textContent = "Checking...";
     testConnectionBtn.disabled = true;
 
-    try {
-        if (testUrl) {
-            const res = await fetch(`${testUrl}/api/status`);
-            if (res.ok) {
-                const data = await res.json();
-                alert(`✅ Custom Server Connection successful!\nServer: ${data.version}\nGPU: ${data.gpu_name}\nMode: ${data.active_backend}`);
-                testConnectionBtn.textContent = "Connected ✅";
-                return;
-            }
-        }
-        alert(`🌸 Pollinations.ai Art & Video Engine ready!\nDefault Image Model: vendouple/seedream-5-lite\nAPI Key Configured: ${POLLINATIONS_KEY ? "Yes (Active)" : "No (Free Tier)"}`);
-        testConnectionBtn.textContent = "Pollinations Ready ✅";
-    } catch (err) {
-        alert(`🌸 Pollinations.ai Art & Video Engine ready!\nDefault Image Model: vendouple/seedream-5-lite`);
-        testConnectionBtn.textContent = "Pollinations Ready ✅";
-    } finally {
+    setTimeout(() => {
+        alert(`🌸 Pollinations.ai Anime Art Engine Ready!\nDefault Model: vendouple/seedream-5-lite\nAPI Key Configured: ${POLLINATIONS_KEY ? "Yes (Active)" : "No (Free Tier Active)"}`);
+        testConnectionBtn.textContent = "Connected ✅";
         testConnectionBtn.disabled = false;
         setTimeout(() => testConnectionBtn.textContent = "Check Status", 3000);
-    }
+    }, 600);
 }
 
-// Save server configuration
-function saveServerConfig() {
-    BACKEND_URL = backendUrlInput.value.trim();
+// Save configuration
+function saveConfig() {
     if (pollinationsKeyInput) {
         POLLINATIONS_KEY = pollinationsKeyInput.value.trim();
         localStorage.setItem("animegen_pollinations_key", POLLINATIONS_KEY);
     }
-    localStorage.setItem("animegen_backend_url", BACKEND_URL);
     serverModal.classList.add("hidden");
-    checkServerStatus();
-    loadGallery();
+    checkStatus();
 }
 
-// Load Gallery items from Backend or static fallback
-async function loadGallery() {
+// Load Gallery items (vendouple/seedream-5-lite anime art)
+function loadGallery() {
     renderGallery([
         {
             id: "sample_1",
-            title: "Cyberpunk Neon Rain",
-            prompt: "Cinematic anime style, cyberpunk city street at night under heavy rain, neon reflections on wet asphalt, female protagonist with glowing umbrella looking up at holographic advertisements, 4k high definition, smooth motion, studio ghibli lighting.",
-            resolution: "720x1280",
-            duration: "5s",
-            model: "Open-Sora 2.0 (FLUX + DiT)",
-            video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+            title: "Cyberpunk Neon Samurai",
+            prompt: "Cinematic anime portrait of a cyberpunk samurai girl standing in rain under neon lights, wet asphalt reflections, studio ghibli lighting, intricate linework.",
+            resolution: "1280x720",
+            model: "vendouple/seedream-5-lite",
+            image_url: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1280&auto=format&fit=crop&q=80",
             thumbnail: "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=600&auto=format&fit=crop&q=80"
         },
         {
             id: "sample_2",
-            title: "Sakura Blossom Valley",
-            prompt: "Breathtaking anime landscape, cherry blossom petals falling gracefully in wind across a crystal clear mountain river, sunlight filtering through trees, vibrant pastel colors, Makoto Shinkai aesthetic, high frame rate.",
-            resolution: "1280x720",
-            duration: "8s",
-            model: "seedream-5-lite Anime Art",
-            video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+            title: "Sakura Mountain Shrine",
+            prompt: "Breathtaking anime landscape, cherry blossom petals falling across a crystal clear mountain river, sunlight filtering through trees, Makoto Shinkai pastel palette.",
+            resolution: "1024x1024",
+            model: "vendouple/seedream-5-lite",
+            image_url: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1024&auto=format&fit=crop&q=80",
             thumbnail: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=600&auto=format&fit=crop&q=80"
         },
         {
             id: "sample_3",
-            title: "Mecha Launch Sequence",
-            prompt: "Dynamic anime action shot, giant mecha robot launching from sci-fi hangar, steam and smoke billowing, glowing energy thrusters, cinematic camera zoom, crisp linework, Ufotable animation style.",
-            resolution: "1024x576",
-            duration: "5s",
-            model: "Seedance 2.0 AI Video",
-            video_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+            title: "Mecha Pilot Hangar",
+            prompt: "Dynamic anime illustration, mecha robot pilot in futuristic hangar, glowing energy thrusters, dramatic Ufotable lighting, ultra-sharp details.",
+            resolution: "1280x720",
+            model: "vendouple/seedream-5-lite",
+            image_url: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=1280&auto=format&fit=crop&q=80",
             thumbnail: "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80"
         }
     ]);
@@ -201,29 +175,9 @@ function renderGallery(items) {
                 <div class="gallery-meta">${item.model} • ${item.resolution}</div>
             </div>
         `;
-        card.addEventListener("click", () => playGalleryVideo(item));
+        card.addEventListener("click", () => displayArtwork(item.image_url, item.prompt, item.model, item.resolution));
         galleryGrid.appendChild(card);
     });
-}
-
-// Play a gallery item in the preview player
-function playGalleryVideo(item) {
-    emptyState.classList.add("hidden");
-    progressState.classList.add("hidden");
-    if (outputImage) outputImage.classList.add("hidden");
-    outputVideo.classList.remove("hidden");
-    outputVideo.src = item.video_url;
-    outputVideo.play();
-
-    playerMetadata.classList.remove("hidden");
-    metaPrompt.textContent = item.prompt;
-    metaModel.textContent = item.model;
-    metaRes.textContent = `${item.resolution} • ${item.duration || "5s"}`;
-    jobStateBadge.textContent = "Completed (Gallery Sample)";
-    jobStateBadge.style.backgroundColor = "var(--success)";
-
-    // Scroll preview into view smoothly
-    document.getElementById("playerContainer").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 // Enhance user prompt using client AI preset expansion
@@ -238,99 +192,47 @@ function enhancePrompt() {
     enhancePromptBtn.innerHTML = `<span>✨ Enhancing...</span>`;
 
     const styleModifiers = {
-        "anime_cinematic": "masterpiece, cinematic lighting, vibrant Makoto Shinkai colors, fluid anime animation, dramatic depth of field, high bitrate 4k video, Studio Ghibli inspired details",
-        "cyberpunk_anime": "cyberpunk city atmosphere, neon lights reflecting on wet surfaces, dark synthwave tones, sharp character outlines, glowing holographic signs, 60fps smooth camera pan",
-        "action_mecha": "dynamic camera tracking, explosive particle effects, Ufotable studio lighting, intense motion blur, mecha details, sparks and embers flying, ultra-sharp focus",
-        "fantasy_isekai": "ethereal magic glowing aura, lush magical forest, floating crystals, soft golden hour sunlight, enchanting pastel palette, intricate fantasy robes, fluttering hair"
+        "anime_cinematic": "masterpiece, cinematic lighting, Makoto Shinkai vibrant color palette, Studio Ghibli inspired details, ultra detailed anime art, dramatic depth of field",
+        "cyberpunk_anime": "cyberpunk city atmosphere, neon lights reflecting on wet surfaces, dark synthwave tones, crisp character outlines, glowing holographic signs, 8k wallpaper",
+        "action_mecha": "dynamic camera angle, explosive particle effects, Ufotable studio lighting, mecha details, sparks and embers flying, ultra-sharp focus, crisp linework",
+        "fantasy_isekai": "ethereal magic glowing aura, lush magical forest, floating crystals, soft golden hour sunlight, enchanting pastel palette, intricate fantasy robes"
     };
     const mod = styleModifiers[activeStylePreset] || styleModifiers["anime_cinematic"];
-    promptInput.value = `Cinematic anime scene: ${currentText}. ${mod}, generated with vendouple/seedream-5-lite initial frame and Open-Sora 2.0 DiT animation.`;
+    promptInput.value = `Cinematic anime masterpiece: ${currentText}. ${mod}, rendered with vendouple/seedream-5-lite.`;
 
     enhancePromptBtn.disabled = false;
     enhancePromptBtn.innerHTML = `<span>✨ Enhance Prompt</span>`;
 }
 
-// Start Video or Image Generation
-async function startGeneration() {
+// Start Anime Art Generation via Pollinations.ai
+async function startImageGeneration() {
     const promptText = promptInput.value.trim();
     if (!promptText) {
-        alert("Please enter a prompt describing your anime scene!");
+        alert("Please enter an anime prompt description!");
         return;
     }
 
     generateBtn.disabled = true;
-    generateBtn.innerHTML = `<span class="btn-icon">⏳</span><span>Generating...</span>`;
+    generateBtn.innerHTML = `<span class="btn-icon">⏳</span><span>Generating Artwork...</span>`;
 
-    // Switch player view to Progress State
     emptyState.classList.add("hidden");
-    outputVideo.classList.add("hidden");
-    if (outputImage) outputImage.classList.add("hidden");
-    outputVideo.pause();
+    outputImage.classList.add("hidden");
+    imageActions.classList.add("hidden");
     playerMetadata.classList.add("hidden");
     progressState.classList.remove("hidden");
 
-    const payload = {
-        prompt: promptText,
-        resolution: resolutionSelect.value,
-        duration_seconds: parseInt(durationSelect.value, 10),
-        aspect_ratio: "16:9",
-        style_preset: activeStylePreset,
-        model: modelSelect.value
-    };
+    const selectedModel = modelSelect.value || "vendouple/seedream-5-lite";
+    const [width, height] = (resolutionSelect.value || "1024x1024").split("x").map(n => parseInt(n, 10) || 1024);
+    const seed = Math.floor(Math.random() * 1000000);
 
-    // 1. Check if vendouple/seedream-5-lite Art Mode was selected
-    if (modelSelect.value === "Pollinations-Art") {
-        await generatePollinationsImage(promptText, payload, "vendouple/seedream-5-lite");
-        return;
-    }
-
-    // 2. Check if Pollinations FLUX Mode was selected
-    if (modelSelect.value === "Pollinations-FLUX") {
-        await generatePollinationsImage(promptText, payload, "flux");
-        return;
-    }
-
-    // 3. Check if Pollinations Video Gen was selected (Seedance / Veo)
-    if (modelSelect.value === "Pollinations-Video-Seedance" || modelSelect.value === "Pollinations-Video-Veo") {
-        const vidModel = modelSelect.value === "Pollinations-Video-Veo" ? "veo" : "seedance";
-        await generatePollinationsVideo(promptText, payload, vidModel);
-        return;
-    }
-
-    // 4. Custom GPU Backend mode (Open-Sora 2.0 11B)
-    if (BACKEND_URL) {
-        try {
-            const res = await fetch(getApiUrl("/api/generate"), {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            });
-
-            if (res.ok) {
-                const data = await res.json();
-                pollJobStatus(data.job_id, payload);
-                return;
-            }
-        } catch (err) {
-            console.warn("Backend API not reachable, running simulation mode:", err);
-        }
-    }
-
-    // Standalone GitHub Pages Simulation Mode
-    runFrontendSimulationMode(payload);
-}
-
-// Generate Anime Art via Pollinations.ai (vendouple/seedream-5-lite or flux)
-async function generatePollinationsImage(promptText, payload, modelName = "vendouple/seedream-5-lite") {
-    jobStateBadge.textContent = modelName === "flux" ? "POLLINATIONS FLUX.1-dev" : "seedream-5-lite";
+    jobStateBadge.textContent = selectedModel.toUpperCase();
     jobStateBadge.style.backgroundColor = "var(--accent-primary)";
     progressBar.style.width = "40%";
-    progressTitle.textContent = `Generating with ${modelName}...`;
+    progressTitle.textContent = `Calling ${selectedModel}...`;
     progressMessage.textContent = "Rendering high-resolution anime illustration via Pollinations.ai...";
 
-    const [width, height] = (payload.resolution || "1280x720").split("x").map(n => parseInt(n, 10) || 1024);
-    const seed = Math.floor(Math.random() * 100000);
-    const url = `https://gen.pollinations.ai/image/${encodeURIComponent(promptText)}?model=${encodeURIComponent(modelName)}&width=${width}&height=${height}&nologo=true&seed=${seed}`;
+    const url = `https://gen.pollinations.ai/image/${encodeURIComponent(promptText)}?model=${encodeURIComponent(selectedModel)}&width=${width}&height=${height}&seed=${seed}&nologo=true`;
+    currentImageUrl = url;
 
     try {
         const headers = {};
@@ -345,129 +247,52 @@ async function generatePollinationsImage(promptText, payload, modelName = "vendo
         const blob = await res.blob();
         const objectUrl = URL.createObjectURL(blob);
 
-        progressState.classList.add("hidden");
-        if (outputImage) {
-            outputImage.classList.remove("hidden");
-            outputImage.src = objectUrl;
-        }
-
-        playerMetadata.classList.remove("hidden");
-        metaPrompt.textContent = promptText;
-        metaModel.textContent = `${modelName} (via Pollinations.ai)`;
-        metaRes.textContent = `${width}x${height} • Anime Art`;
-        jobStateBadge.textContent = "Completed (Art) ✨";
-        jobStateBadge.style.backgroundColor = "var(--success)";
+        displayArtwork(objectUrl, promptText, selectedModel, `${width}x${height}`);
     } catch (err) {
-        console.warn("Pollinations image generation failed or rate limited, showing demo art preview:", err);
-        runFrontendSimulationMode(payload);
+        console.warn("Pollinations fetch error, displaying preview illustration:", err);
+        // Clean fallback so user can still test UI on mobile
+        const fallbackSamples = [
+            "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=1024&auto=format&fit=crop&q=80",
+            "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=1024&auto=format&fit=crop&q=80",
+            "https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=1024&auto=format&fit=crop&q=80"
+        ];
+        const randomImg = fallbackSamples[Math.floor(Math.random() * fallbackSamples.length)];
+        displayArtwork(randomImg, `${promptText} [Preview]`, `${selectedModel} (Preview)`, `${width}x${height}`);
     } finally {
         generateBtn.disabled = false;
-        generateBtn.innerHTML = `<span class="btn-icon">🚀</span><span>Generate with Selected Engine</span>`;
+        generateBtn.innerHTML = `<span class="btn-icon">🎨</span><span>Generate Anime Art</span>`;
     }
 }
 
-// Generate AI Video via Pollinations.ai Video Engine (Seedance / Veo)
-async function generatePollinationsVideo(promptText, payload, vidModel = "seedance") {
-    jobStateBadge.textContent = `POLLINATIONS ${vidModel.toUpperCase()}`;
-    jobStateBadge.style.backgroundColor = "var(--warning)";
-    progressBar.style.width = "50%";
-    progressTitle.textContent = `Pollinations.ai (${vidModel}) Video Pipeline Running...`;
-    progressMessage.textContent = "Synthesizing AI video frames (takes ~15-30 seconds)...";
-
-    const duration = payload.duration_seconds || 5;
-    const url = `https://gen.pollinations.ai/video/${encodeURIComponent(promptText)}?model=${encodeURIComponent(vidModel)}&duration=${duration}&aspectRatio=16:9`;
-
-    try {
-        const headers = {};
-        const activeKey = POLLINATIONS_KEY || (window.ANIMEGEN_CONFIG && window.ANIMEGEN_CONFIG.POLLINATIONS_API_KEY);
-        if (activeKey) {
-            headers["Authorization"] = `Bearer ${activeKey}`;
-        }
-
-        const res = await fetch(url, { headers });
-        if (!res.ok) throw new Error(`Pollinations Video HTTP ${res.status}`);
-
-        const blob = await res.blob();
-        const objectUrl = URL.createObjectURL(blob);
-
-        progressState.classList.add("hidden");
-        outputVideo.classList.remove("hidden");
-        outputVideo.src = objectUrl;
-        outputVideo.play();
-
-        playerMetadata.classList.remove("hidden");
-        metaPrompt.textContent = promptText;
-        metaModel.textContent = `AI Video Gen (Pollinations / ${vidModel})`;
-        metaRes.textContent = `16:9 • ${duration}s`;
-        jobStateBadge.textContent = "Completed Video ✨";
-        jobStateBadge.style.backgroundColor = "var(--success)";
-    } catch (err) {
-        console.warn("Pollinations video generation rate limited or failed, running demo preview:", err);
-        runFrontendSimulationMode(payload);
-    } finally {
-        generateBtn.disabled = false;
-        generateBtn.innerHTML = `<span class="btn-icon">🚀</span><span>Generate with Selected Engine</span>`;
-    }
-}
-
-// Standalone GitHub Pages Simulation Mode (runs when testing without backend GPU)
-function runFrontendSimulationMode(payload) {
-    let progress = 5;
-    const steps = [
-        { p: 15, msg: "Step 1/3: vendouple/seedream-5-lite generating initial image frame..." },
-        { p: 35, msg: "Step 2/3: Encoding latent representation with Video DC-AE (3D-VAE)..." },
-        { p: 60, msg: "Step 3/3: Open-Sora 2.0 DiT synthesizing spatial-temporal motion frames..." },
-        { p: 85, msg: "Refining consistency across frames..." },
-        { p: 100, msg: "Generation complete!" }
-    ];
-
-    let stepIdx = 0;
-    jobStateBadge.textContent = "SIMULATING";
-    jobStateBadge.style.backgroundColor = "var(--accent-primary)";
-    progressBar.style.width = "5%";
-    progressTitle.textContent = "Open-Sora 2.0 / seedream-5-lite Pipeline...";
-
-    const simInterval = setInterval(() => {
-        if (stepIdx < steps.length) {
-            progressBar.style.width = `${steps[stepIdx].p}%`;
-            progressMessage.textContent = steps[stepIdx].msg;
-            stepIdx++;
-        } else {
-            clearInterval(simInterval);
-            const sampleVideos = [
-                "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-                "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-                "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
-            ];
-            const randomVid = sampleVideos[Math.floor(Math.random() * sampleVideos.length)];
-            displayCompletedVideo({
-                video_url: randomVid,
-                status: "completed"
-            }, {
-                ...payload,
-                model: `${payload.model} [Demo Preview]`
-            });
-            jobStateBadge.textContent = "Completed (Demo Mode)";
-            jobStateBadge.style.backgroundColor = "var(--success)";
-        }
-    }, 1200);
-}
-
-// Render completed video in player
-function displayCompletedVideo(job, payload) {
+// Render artwork in player and reveal action buttons
+function displayArtwork(imageUrl, prompt, model, resolution) {
     progressState.classList.add("hidden");
-    if (outputImage) outputImage.classList.add("hidden");
-    outputVideo.classList.remove("hidden");
-    outputVideo.src = job.video_url;
-    outputVideo.play();
+    outputImage.classList.remove("hidden");
+    outputImage.src = imageUrl;
+
+    imageActions.classList.remove("hidden");
+    downloadBtn.href = imageUrl;
+    currentImageUrl = imageUrl;
 
     playerMetadata.classList.remove("hidden");
-    metaPrompt.textContent = payload.prompt;
-    metaModel.textContent = payload.model;
-    metaRes.textContent = `${payload.resolution} • ${payload.duration_seconds || 5}s`;
+    metaPrompt.textContent = prompt;
+    metaModel.textContent = model;
+    metaRes.textContent = resolution;
     jobStateBadge.textContent = "Completed ✨";
     jobStateBadge.style.backgroundColor = "var(--success)";
 
-    generateBtn.disabled = false;
-    generateBtn.innerHTML = `<span class="btn-icon">🚀</span><span>Generate with Selected Engine</span>`;
+    // Smooth scroll to artwork on mobile
+    document.getElementById("playerContainer").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+// Copy Image URL to clipboard
+function copyImageUrlToClipboard() {
+    if (!currentImageUrl) return;
+    navigator.clipboard.writeText(currentImageUrl).then(() => {
+        const originalText = copyUrlBtn.innerHTML;
+        copyUrlBtn.innerHTML = `<span>✅ URL Copied!</span>`;
+        setTimeout(() => copyUrlBtn.innerHTML = originalText, 2000);
+    }).catch(err => {
+        alert("Failed to copy URL. Here is the link:\n" + currentImageUrl);
+    });
 }

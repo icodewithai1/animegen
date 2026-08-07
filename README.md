@@ -1,34 +1,36 @@
-# 🎬 AnimeGen Studio — vendouple/seedream-5-lite & Open-Sora 2.0 GitHub Pages Studio
+# 🎨 AnimeGen Studio — `vendouple/seedream-5-lite` Anime Art Generator
 
 [![GitHub Pages Mobile-Ready](https://img.shields.io/badge/GitHub%20Pages-Mobile--Ready-10B981)](https://pages.github.com)
-[![Pollinations.ai Image & Video](https://img.shields.io/badge/Pollinations.ai-seedream--5--lite-ff69b4)](https://pollinations.ai)
-[![Hugging Face Hub](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Open--Sora--v2-yellow)](https://huggingface.co/hpcai-tech/Open-Sora-v2)
+[![Pollinations.ai Image Gen](https://img.shields.io/badge/Pollinations.ai-seedream--5--lite-ff69b4)](https://pollinations.ai)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
-A lightweight, **mobile-ready GitHub Pages web application** for generating anime art and videos powered by **`vendouple/seedream-5-lite`** (via Pollinations.ai), **Seedance 2.0 / Veo**, and **Open-Sora 2.0 (FLUX.1-dev + 11B DiT)**.
+A lightweight, **100% mobile-ready GitHub Pages web application** for generating stunning anime art and illustrations powered by **`vendouple/seedream-5-lite`**, **`FLUX.1-dev`**, and **`Turbo`** via [Pollinations.ai](https://pollinations.ai).
 
 ---
 
-## 📱 How to Deploy on GitHub Pages from Your Phone (2 Minutes)
+## 📱 Deploy from Your Phone to GitHub Pages (2 Minutes)
+
+You can deploy this entire anime art studio **directly from your phone browser** in under 2 minutes:
 
 1. Open your repository on **github.com** on your phone.
-2. Go to **Settings** ➔ **Pages**.
+2. Tap **Settings** ➔ **Pages**.
 3. Under **Build and deployment** ➔ **Source**, select **Deploy from a branch**.
 4. Choose **`main` (or `arena/019fda63-animegen`) branch** and **`/ (root)` folder**, then tap **Save**.
-5. Within 60 seconds, your site will be live at:  
+5. Within 60 seconds, your Anime Art Studio will be live at:  
    `https://<your-username>.github.io/animegen/`
 
 ---
 
-## 🔑 2 Ways to Use Your `POLLINATIONS_API_KEY`
+## 🔑 How to Use Your `POLLINATIONS_API_KEY` Secret
 
-### Method 1: Mobile Settings Modal (Instant & Private on Your Phone)
+This app supports **Pollinations.ai's Free Tier** out of the box without any key! However, if you want to use your personal **`POLLINATIONS_API_KEY`** for higher limits or private generations, you have two simple options:
+
+### Method 1: Mobile Settings Modal (Instant & 100% Private on Your Phone)
 * Tap the **⚙️ Settings icon** in the top navigation bar of your deployed app.
-* Enter your `POLLINATIONS_API_KEY`. It is saved **100% privately in your phone browser's `localStorage`**—never sent to servers, git, or chat.
-* You can also leave it blank to use Pollinations.ai's **Free Tier**!
+* Paste your `POLLINATIONS_API_KEY`. It is stored **securely & privately in your phone browser's `localStorage`** only—never sent to git, servers, or chat.
 
 ### Method 2: GitHub Actions Secret Auto-Injection (Optional)
-If you created a repository secret named **`POLLINATIONS_API_KEY`** (**Settings ➔ Secrets and variables ➔ Actions ➔ New repository secret**) and want GitHub Actions to automatically build and inject it into your site, create a file named `.github/workflows/deploy-pages.yml` in your repository with this YAML:
+If you created a repository secret named **`POLLINATIONS_API_KEY`** (**Settings ➔ Secrets and variables ➔ Actions ➔ New repository secret**) and want GitHub Actions to automatically inject it into `config.js` when building your site, create `.github/workflows/deploy-pages.yml` in your repository with this YAML:
 
 ```yaml
 name: Deploy AnimeGen Studio to GitHub Pages
@@ -62,8 +64,7 @@ jobs:
           cat << 'EOF' > config.js
           window.ANIMEGEN_CONFIG = {
               POLLINATIONS_API_KEY: "${{ secrets.POLLINATIONS_API_KEY || '' }}",
-              DEFAULT_IMAGE_MODEL: "vendouple/seedream-5-lite",
-              DEFAULT_VIDEO_MODEL: "seedance"
+              DEFAULT_IMAGE_MODEL: "vendouple/seedream-5-lite"
           };
           EOF
 
@@ -82,41 +83,38 @@ jobs:
 
 ---
 
-## ❓ What Image Generation Model Does Open-Sora 2.0 Use?
+## 🌸 Supported Anime Image Engines
 
-**Open-Sora 2.0 uses [FLUX.1-dev](https://huggingface.co/black-forest-labs/FLUX.1-dev) (11B parameters by Black Forest Labs) as its core text-to-image foundation.**
-
-In the official Open-Sora 2.0 technical report (`t2i2v` pipeline), video generation works as a 3-step **Text-to-Image-to-Video** process:
-1. **Frame 0 Generation (FLUX.1-dev):** When you submit a prompt, the system first calls **FLUX.1-dev** to generate an ultra-sharp, high-fidelity initial image frame.
-2. **Latent Compression (3D Video DC-AE):** The FLUX image is compressed into latent space using the high-compression HunyuanVideo-based 3D autoencoder.
-3. **Temporal Animation (Open-Sora 2.0 11B DiT):** The 11-billion parameter Diffusion Transformer takes the FLUX starting frame and animates realistic temporal motion across up to 128 frames (5 seconds at 24 FPS).
-
-> *Why use FLUX?* Training an Image-to-Video (I2V) model that animates a high-quality FLUX frame is 5–10× more cost-efficient and produces much sharper, more aesthetically pleasing anime/cinematic videos than generating video from random noise from scratch.
-
----
-
-## 🎨 Supported AI Generation Engines
-
-1. **🌸 Pollinations: `vendouple/seedream-5-lite` (Default Anime Art Engine)**
-   * Generates custom anime illustrations in your browser via Pollinations.ai.
-   * Uses your `POLLINATIONS_API_KEY` secret automatically when deployed.
-2. **🎬 Pollinations: Seedance 2.0 & Google Veo Video Gen**
-   * Synthesizes 5–10 second anime video clips directly from text prompts.
-3. **⚡ Open-Sora 2.0 (FLUX.1-dev + 11B DiT - Custom GPU Backend)**
-   * Ready to connect to any self-hosted or cloud GPU endpoint running the Open-Sora 2.0 pipeline.
+1. **`vendouple/seedream-5-lite` (Default Anime Art Engine)**
+   * High-resolution anime illustrations with crisp linework and cinematic lighting.
+   * Calls `https://gen.pollinations.ai/image/{prompt}?model=vendouple%2Fseedream-5-lite`.
+2. **`flux` (FLUX.1-dev High Quality General)**
+   * Exceptional detail and photorealistic/stylized blending.
+3. **`turbo` (Ultra Fast Preview)**
+   * Rapid generation in seconds for quick concept testing.
 
 ---
 
-## 📱 Mobile-First Design & Standalone Features
+## 🎨 Key Features
 
-* **Touch-Optimized UX:** `44px+` min tap targets for buttons, selectors, and modals on iPhone & Android.
-* **No iOS Auto-Zoom:** Textareas and inputs use `16px` font size so Safari won't zoom in when typing prompts.
+* **📱 Touch-Optimized UX:** Minimum `44px–52px` tap height for buttons and selectors on iPhone & Android.
+* **🚫 No iOS Auto-Zoom:** Textareas and inputs use `16px` font size so Safari won't zoom in when typing prompts.
 * **✨ AI Prompt Enhancer:** Instantly expands short prompts with cinematic anime modifiers (*Makoto Shinkai*, *Cyberpunk Anime*, *Action Mecha*, *Fantasy Isekai*).
-* **🌟 Interactive Gallery:** Pre-loaded with cinematic anime samples so visitors can test the player immediately.
+* **📥 One-Tap Download & Copy URL:** Instantly download high-resolution JPG artwork or copy the image URL to your clipboard.
+* **🌟 Interactive Anime Gallery:** Comes pre-loaded with sample artwork so you can test the viewer immediately.
+
+---
+
+## 💻 Local Preview & Testing
+
+Run a static web server locally on port `8000`:
+
+```bash
+python3 -m http.server 8000
+```
+Open **`http://localhost:8000`** in your browser.
 
 ---
 
 ## 📚 Acknowledgements
-* **[Pollinations.ai](https://pollinations.ai):** Open-access AI image & video generation API (`vendouple/seedream-5-lite`).
-* **[Open-Sora 2.0 (HPC-AI Tech)](https://github.com/hpcaitech/Open-Sora):** Democratizing efficient video production for all.
-* **[FLUX.1-dev (Black Forest Labs)](https://huggingface.co/black-forest-labs/FLUX.1-dev):** 11B text-to-image model powering Frame 0 generation.
+* **[Pollinations.ai](https://pollinations.ai):** Open-access AI image generation API (`vendouple/seedream-5-lite`, `flux`, `turbo`).

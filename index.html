@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AnimeGen Studio | vendouple/seedream-5-lite & Open-Sora 2.0</title>
+    <title>AnimeGen Studio | vendouple/seedream-5-lite Anime Art Generator</title>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,10 +13,10 @@
     <!-- Navigation Bar -->
     <header class="navbar">
         <div class="nav-brand">
-            <div class="logo-icon">🎬</div>
+            <div class="logo-icon">🎨</div>
             <div class="logo-text">
-                <h1>AnimeGen Studio <span class="badge">vendouple/seedream-5-lite</span></h1>
-                <p class="subtitle">GitHub Pages × Pollinations.ai & Open-Sora 2.0 Studio</p>
+                <h1>AnimeGen Studio <span class="badge">seedream-5-lite</span></h1>
+                <p class="subtitle">GitHub Pages × Pollinations.ai Anime Image Generator</p>
             </div>
         </div>
         
@@ -28,13 +28,12 @@
                 <span class="server-gear">⚙️</span>
             </div>
 
-            <!-- GitHub & Repo Actions -->
-            <a href="https://github.com/hpcaitech/Open-Sora" target="_blank" class="nav-link btn-outline">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>
-                <span>Open-Sora Repo</span>
+            <!-- Pollinations Link -->
+            <a href="https://pollinations.ai" target="_blank" class="nav-link btn-outline">
+                <span>🌸 Pollinations.ai</span>
             </a>
             <button class="btn-primary" id="openHelpModalBtn">
-                <span>⚡ How GitHub Pages & Secrets Work</span>
+                <span>⚡ How GitHub Pages Works</span>
             </button>
         </div>
     </header>
@@ -45,14 +44,14 @@
         <section class="workspace-section">
             <div class="card generator-card">
                 <div class="card-header">
-                    <h2>✨ Create Anime Art & Video</h2>
-                    <span class="tag">seedream-5-lite ➔ Seedance 2.0 / Open-Sora</span>
+                    <h2>✨ Create Anime Illustration</h2>
+                    <span class="tag">vendouple/seedream-5-lite</span>
                 </div>
 
                 <div class="form-group">
                     <label for="promptInput">Prompt Description</label>
                     <div class="prompt-box">
-                        <textarea id="promptInput" rows="3" placeholder="Describe your anime scene (e.g., Cinematic slow motion shot of a samurai girl in rain under glowing cherry blossom trees...)"></textarea>
+                        <textarea id="promptInput" rows="3" placeholder="Describe your anime scene (e.g., Cinematic portrait of a samurai girl in rain under glowing cherry blossom trees, intricate linework...)"></textarea>
                         <div class="prompt-actions">
                             <button type="button" class="btn-magic" id="enhancePromptBtn">
                                 <span>✨ Enhance Prompt</span>
@@ -88,33 +87,22 @@
                 <!-- Advanced Settings Grid -->
                 <div class="settings-grid">
                     <div class="form-group">
-                        <label for="resolutionSelect">Resolution & Aspect Ratio</label>
+                        <label for="resolutionSelect">Image Dimensions</label>
                         <select id="resolutionSelect">
-                            <option value="1280x720">1280×720 (16:9 Landscape 720p)</option>
-                            <option value="720x1280">720×1280 (9:16 TikTok/Shorts)</option>
-                            <option value="1024x576">1024×576 (16:9 Widescreen)</option>
-                            <option value="576x1024">576×1024 (9:16 Portrait)</option>
-                            <option value="1024x1024">1024×1024 (1:1 Square Art)</option>
+                            <option value="1024x1024">1024×1024 (1:1 High-Res Square)</option>
+                            <option value="1280x720">1280×720 (16:9 Landscape Wallpaper)</option>
+                            <option value="720x1280">720×1280 (9:16 Portrait / Phone Wallpaper)</option>
+                            <option value="1536x1024">1536×1024 (Widescreen Art)</option>
+                            <option value="512x512">512×512 (Fast Preview)</option>
                         </select>
                     </div>
 
                     <div class="form-group">
-                        <label for="durationSelect">Generation Type</label>
-                        <select id="durationSelect">
-                            <option value="0">Static Art (vendouple/seedream-5-lite)</option>
-                            <option value="5">5 Second Video (Seedance / Veo)</option>
-                            <option value="10">10 Second Video (Longer Scene)</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="modelSelect">AI Model Engine</label>
+                        <label for="modelSelect">AI Image Engine</label>
                         <select id="modelSelect">
-                            <option value="Pollinations-Art">Pollinations: vendouple/seedream-5-lite (Anime Art Gen)</option>
-                            <option value="Pollinations-FLUX">Pollinations: FLUX.1-dev (High-Res Image Base)</option>
-                            <option value="Pollinations-Video-Seedance">Pollinations: Seedance 2.0 AI Video Gen</option>
-                            <option value="Pollinations-Video-Veo">Pollinations: Google Veo AI Video Gen</option>
-                            <option value="Open-Sora-v2-11B">Open-Sora 2.0 (FLUX.1-dev + 11B DiT - Custom GPU Backend)</option>
+                            <option value="vendouple/seedream-5-lite">vendouple/seedream-5-lite (Default Anime Art)</option>
+                            <option value="flux">FLUX.1-dev (High Quality General)</option>
+                            <option value="turbo">Turbo (Ultra Fast Preview)</option>
                         </select>
                     </div>
                 </div>
@@ -122,54 +110,54 @@
                 <!-- Generate Action -->
                 <div class="generate-section">
                     <button type="button" class="btn-generate" id="generateBtn">
-                        <span class="btn-icon">🚀</span>
-                        <span>Generate with Selected Engine</span>
+                        <span class="btn-icon">🎨</span>
+                        <span>Generate Anime Art</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Architecture Informational Card -->
+            <!-- Informational Card -->
             <div class="card info-card">
-                <h3>💡 What Image Gen Does Open-Sora 2.0 Use?</h3>
+                <h3>💡 Powered by Pollinations.ai & seedream-5-lite</h3>
                 <p>
-                    <strong>Open-Sora 2.0 uses FLUX.1-dev (11B)</strong> as its core text-to-image generator in a <strong>Text-to-Image-to-Video (T2I2V)</strong> pipeline:
+                    This app generates stunning anime illustrations directly in your mobile browser using <strong>vendouple/seedream-5-lite</strong> through the open-access Pollinations.ai API:
                 </p>
                 <div class="arch-flow">
                     <div class="arch-step">
                         <span class="arch-icon">📝</span>
-                        <strong>1. Prompt</strong>
-                        <span>User Description</span>
+                        <strong>1. Your Prompt</strong>
+                        <span>Anime Description</span>
                     </div>
                     <div class="arch-arrow">➔</div>
                     <div class="arch-step">
-                        <span class="arch-icon">🖼️</span>
-                        <strong>2. FLUX.1-dev</strong>
-                        <span>High-Res First Frame</span>
+                        <span class="arch-icon">🌸</span>
+                        <strong>2. Pollinations.ai</strong>
+                        <span>API Gateway</span>
                     </div>
                     <div class="arch-arrow">➔</div>
                     <div class="arch-step">
-                        <span class="arch-icon">🎞️</span>
-                        <strong>3. 11B DiT + VAE</strong>
-                        <span>Temporal Video Animation</span>
+                        <span class="arch-icon">🎨</span>
+                        <strong>3. seedream-5-lite</strong>
+                        <span>Anime Art Rendered</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- Right Column: Player & Active Queue / Gallery -->
+        <!-- Right Column: Image Preview / Gallery -->
         <section class="preview-section">
-            <!-- Active Player / Status View -->
+            <!-- Active Image Canvas / Status View -->
             <div class="card player-card" id="playerContainer">
                 <div class="card-header">
-                    <h2>📺 Output Preview</h2>
+                    <h2>🖼️ Artwork Preview</h2>
                     <span class="status-badge" id="jobStateBadge">Ready</span>
                 </div>
 
                 <div class="player-wrapper" id="playerWrapper">
                     <div class="empty-state" id="emptyState">
                         <div class="empty-icon">🎨</div>
-                        <p>Enter a prompt and click Generate to see vendouple/seedream-5-lite art & video.</p>
-                        <span class="subtext">Or tap any pre-rendered anime clip in the gallery below!</span>
+                        <p>Enter an anime prompt and click Generate to create artwork.</p>
+                        <span class="subtext">Or tap any pre-rendered anime illustration in the gallery below!</span>
                     </div>
 
                     <!-- Progress state while generating -->
@@ -179,16 +167,21 @@
                         <div class="progress-bar-container">
                             <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
                         </div>
-                        <p class="progress-message" id="progressMessage">Rendering anime illustration via Pollinations.ai...</p>
+                        <p class="progress-message" id="progressMessage">Rendering high-resolution anime art via Pollinations.ai...</p>
                     </div>
 
-                    <!-- Video player when completed -->
-                    <video id="outputVideo" class="hidden" controls autoplay loop playsinline>
-                        Your browser does not support HTML5 video.
-                    </video>
-
-                    <!-- Image preview when generating static art via Pollinations -->
+                    <!-- Image preview when generating art -->
                     <img id="outputImage" class="hidden" alt="Generated Anime Art" />
+                </div>
+
+                <!-- Action buttons for completed artwork -->
+                <div class="image-actions hidden" id="imageActions">
+                    <a id="downloadBtn" class="btn-primary" download="animegen-art.jpg" target="_blank">
+                        <span>📥 Download Artwork</span>
+                    </a>
+                    <button type="button" id="copyUrlBtn" class="btn-outline">
+                        <span>🔗 Copy Image URL</span>
+                    </button>
                 </div>
 
                 <div class="player-metadata hidden" id="playerMetadata">
@@ -202,7 +195,7 @@
                             <span class="meta-value" id="metaModel">-</span>
                         </div>
                         <div class="meta-item">
-                            <span class="meta-label">Resolution:</span>
+                            <span class="meta-label">Dimensions:</span>
                             <span class="meta-value" id="metaRes">-</span>
                         </div>
                     </div>
@@ -212,8 +205,8 @@
             <!-- Sample Gallery Section -->
             <div class="card gallery-card">
                 <div class="card-header">
-                    <h2>🌟 Open-Sora 2.0 Anime Gallery</h2>
-                    <span class="tag">Tap any clip to play</span>
+                    <h2>🌟 Anime Art Gallery</h2>
+                    <span class="tag">Tap any art to inspect</span>
                 </div>
 
                 <div class="gallery-grid" id="galleryGrid">
@@ -223,27 +216,21 @@
         </section>
     </main>
 
-    <!-- Server & API Configuration Modal -->
+    <!-- Settings / API Key Modal -->
     <div class="modal hidden" id="serverModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>⚙️ API Key & Backend Settings</h3>
+                <h3>⚙️ Pollinations.ai API Key Settings</h3>
                 <button class="btn-close" id="closeServerModalBtn">&times;</button>
             </div>
             <div class="modal-body">
                 <p>
-                    Your site is configured to read from your repository secret <strong>POLLINATIONS_API_KEY</strong> when deployed via GitHub Pages! You can also override settings locally below:
+                    AnimeGen Studio works out-of-the-box with Pollinations.ai's free tier. You can also configure your optional API key below:
                 </p>
                 <div class="form-group">
-                    <label for="pollinationsKeyInput">Pollinations.ai API Key</label>
+                    <label for="pollinationsKeyInput">Pollinations.ai API Key (Optional)</label>
                     <input type="text" id="pollinationsKeyInput" placeholder="Auto-populated by GitHub Actions secret or enter manually">
-                    <small>🔒 Stored privately in your phone browser's localStorage. Leave blank to use Pollinations free tier.</small>
-                </div>
-
-                <div class="form-group">
-                    <label for="backendUrlInput">Custom GPU Backend URL (Optional)</label>
-                    <input type="text" id="backendUrlInput" placeholder="e.g., http://localhost:8000 or https://xxxx.trycloudflare.com">
-                    <small>Only needed if running a self-hosted Open-Sora 2.0 GPU server.</small>
+                    <small>🔒 Saved privately in your phone browser's localStorage. Leave blank to use Pollinations free tier.</small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -253,31 +240,26 @@
         </div>
     </div>
 
-    <!-- How It Works on GitHub Pages Modal -->
+    <!-- How It Works Modal -->
     <div class="modal hidden" id="helpModal">
-        <div class="modal-content large-modal">
+        <div class="modal-content">
             <div class="modal-header">
-                <h3>🎬 GitHub Pages & POLLINATIONS_API_KEY Secret</h3>
+                <h3>🎬 GitHub Pages & API Key Secret</h3>
                 <button class="btn-close" id="closeHelpModalBtn">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="help-section">
-                    <h4>1. How the GitHub Secret Works</h4>
+                    <h4>1. Instant Mobile Deployment</h4>
                     <p>
-                        When you add a secret named <code>POLLINATIONS_API_KEY</code> in your repository (<strong>Settings ➔ Secrets and variables ➔ Actions ➔ New repository secret</strong>), our built-in GitHub Actions workflow (<code>.github/workflows/deploy-pages.yml</code>) automatically injects it into <code>config.js</code> during deployment to GitHub Pages.
+                        Deploy this site directly from your phone in GitHub repository settings (<strong>Settings ➔ Pages ➔ main branch root</strong>). It serves static HTML, CSS, and JS that calls Pollinations.ai from your browser!
                     </p>
                 </div>
 
                 <div class="help-section">
-                    <h4>2. What Image Gen Does Open-Sora 2.0 Use?</h4>
+                    <h4>2. How the POLLINATIONS_API_KEY Secret Works</h4>
                     <p>
-                        Open-Sora 2.0 uses <strong>FLUX.1-dev (11B)</strong> as its text-to-image foundation in a <strong>Text-to-Image-to-Video (T2I2V)</strong> pipeline:
+                        If you create a repository secret named <code>POLLINATIONS_API_KEY</code> (<strong>Settings ➔ Secrets and variables ➔ Actions</strong>), our automated GitHub Actions workflow will inject it into <code>config.js</code> when deploying to GitHub Pages so your site authenticates automatically!
                     </p>
-                    <ul class="help-list">
-                        <li><strong>Step 1 (FLUX.1-dev):</strong> The text prompt is first processed by FLUX.1-dev to generate a crisp, cinematic initial image frame.</li>
-                        <li><strong>Step 2 (3D Video DC-AE):</strong> The image is encoded into latent space using the HunyuanVideo-based high-compression autoencoder.</li>
-                        <li><strong>Step 3 (Open-Sora 2.0 DiT):</strong> An 11-billion parameter Diffusion Transformer animates the FLUX image into a smooth 128-frame video.</li>
-                    </ul>
                 </div>
             </div>
             <div class="modal-footer">
