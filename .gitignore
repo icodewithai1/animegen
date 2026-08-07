@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+venv/
+.venv/
+
+# Large Model Checkpoints & Weights (DO NOT COMMIT TO GITHUB)
+ckpts/
+models/
+*.pth
+*.bin
+*.safetensors
+*.pt
+*.onnx
+*.engine
+*.h5
+
+# Generated Videos & Outputs
+samples/
+outputs/
+*.mp4
+*.mkv
+*.webm
+*.gif
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
